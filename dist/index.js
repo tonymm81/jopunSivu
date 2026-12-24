@@ -46,7 +46,7 @@ app.post("/send-email", (req, res) => __awaiter(void 0, void 0, void 0, function
     try {
         const response = yield fetch(verificationUrl, { method: "POST" });
         const data = yield response.json();
-        console.log("vastaus", data);
+        //console.log("vastaus", data)
         if (data.success === false) {
             return res.render("vahvistus", { isEnglish: isEnglish, viesti: "reCAPTCHA vahvistus epäonnistui. Yritä uudelleen. Please do the i am not robot again " });
         }
@@ -62,7 +62,7 @@ app.post("/send-email", (req, res) => __awaiter(void 0, void 0, void 0, function
             subject: `Yhteydenotto: ${name}`, text: ` viesti ${message} henkilöltä osoitteesta ${email}`
         };
         yield transporter.sendMail(mailOptions);
-        res.render("vahvistus", { isEnglish: isEnglish, viesti: "Sähköposti lähetetty onnistuneesti! The mail is sended!" });
+        res.render("vahvistus", { isEnglish: isEnglish, viesti: "Sähköposti lähetetty onnistuneesti! The mail are send!" });
     }
     catch (error) {
         console.error("Virhe sähköpostin lähetyksessä:", error);

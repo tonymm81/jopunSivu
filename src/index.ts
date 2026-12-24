@@ -47,7 +47,7 @@ app.post("/send-email", async (req: express.Request, res: express.Response) => {
     try {
         const response = await fetch(verificationUrl, { method: "POST" });
         const data = await response.json();
-        console.log("vastaus", data)
+        //console.log("vastaus", data)
         if (data.success === false) {
             return res.render("vahvistus", { isEnglish: isEnglish, viesti: "reCAPTCHA vahvistus epäonnistui. Yritä uudelleen. Please do the i am not robot again " });
         }
@@ -66,7 +66,7 @@ app.post("/send-email", async (req: express.Request, res: express.Response) => {
         };
 
         await transporter.sendMail(mailOptions);
-        res.render("vahvistus", { isEnglish: isEnglish, viesti: "Sähköposti lähetetty onnistuneesti! The mail is sended!" });
+        res.render("vahvistus", { isEnglish: isEnglish, viesti: "Sähköposti lähetetty onnistuneesti! The mail are send!" });
     } catch (error) {
         console.error("Virhe sähköpostin lähetyksessä:", error);
         res.render("vahvistus", { isEnglish: isEnglish, viesti: "Virhe sähköpostin lähetyksessä. There happend an error in sending a message" });
