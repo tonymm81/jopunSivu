@@ -83,17 +83,51 @@
                                 repair?:</label>
                             <textarea id="message" name="message" required class="contact_us_label"></textarea> <br>
                         </div>
-                        <div class="google_captcha_div">
-                            <h5>Remember to do I am not a robot checkbot before you press send button</h5>
-                            <div class="g-recaptcha" data-sitekey="<%=sitekey %>" data-callback="enableSubmitButton"
-                                required>
+                       <input type="hidden" name="g-recaptcha-response" id="recaptcha-token">
 
-                            </div>
-                        </div> <button id="submit-button" class="mdl-button mdl-button--raised" disabled>Send message</button>
-                        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-                        <script> function enableSubmitButton() { document.getElementById('submit-button').disabled = false; }
+                    <button id="submit-button" type="submit" class="mdl-button mdl-button--raised" disabled>
+                        Send message
+                    </button>
 
-                        </script>
+                    <script>
+                        const captchaEnabled = true; // Vaihda false testataksesi estettyä painiketta
+                        const submitButton = document.getElementById("submit-button");
+
+                        if (captchaEnabled && typeof grecaptcha !== "undefined") {
+                            grecaptcha.ready(() => {
+                                submitButton.disabled = false;
+                            });
+                        }
+
+                        submitButton.closest("form").addEventListener("submit", async function(e) {
+                            e.preventDefault();
+
+                            if (!captchaEnabled) return;
+
+                            const form = this;
+                            submitButton.disabled = true;
+
+                            try {
+                                await new Promise(resolve => grecaptcha.ready(resolve));
+
+                                const token = await grecaptcha.execute("<%= sitekey %>", {
+                                    action: "send_email"
+                                });
+
+                                document.getElementById("recaptcha-token").value = token;
+
+                                form.submit();
+
+                            } catch (error) {
+                                console.error("reCAPTCHA error:", error);
+                                submitButton.disabled = false;
+                                alert("reCAPTCHA verification failed. Please try again.");
+                            }
+                        });
+                    </script>
+                                    
+                       
+                        
                     </form>
                 </div>
     

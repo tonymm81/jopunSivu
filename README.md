@@ -82,3 +82,6 @@ Small companys webpage
 
 ## version 125
 - Security update.
+
+## version 126
+- Google captcha update to version 3.

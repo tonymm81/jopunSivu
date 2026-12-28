@@ -12,7 +12,7 @@ dotenv.config();
 const portti: number = Number(process.env.SitePort);
 
 let isEnglish = false;
-let sitekey = process.env.googleCaptchaSiteKey;
+let sitekey = process.env.googleCaptchaSiteKeyV3;
 
 app.set("view engine", "ejs");
 app.use(express.static(path.resolve(__dirname, "public")));
@@ -42,16 +42,48 @@ app.get("/set-language/:lang", (req: express.Request, res: express.Response) => 
 
 app.post("/send-email", async (req: express.Request, res: express.Response) => {
     const { name, email, message, "g-recaptcha-response": recaptchaResponse } = req.body;
-    const secretKey = process.env.googleCaptchaServerkey;
-    const verificationUrl = `https://www.google.com/recaptcha/api/siteverify?secret=${secretKey}&response=${recaptchaResponse}`;
+
+    const secretKey = process.env.googleCaptchaServerkeyV3;
+
+    if (!secretKey || !recaptchaResponse) {
+        return res.render("vahvistus", {
+            isEnglish: isEnglish,
+            viesti: "reCAPTCHA vahvistus epäonnistui. Verification failed."
+        });
+    }
     try {
-        const response = await fetch(verificationUrl, { method: "POST" });
-        const data = await response.json();
-        //console.log("vastaus", data)
-        if (data.success === false) {
-            return res.render("vahvistus", { isEnglish: isEnglish, viesti: "reCAPTCHA vahvistus epäonnistui. Yritä uudelleen. Please do the i am not robot again " });
+        const params = new URLSearchParams();
+
+        params.append("secret", secretKey);
+        params.append("response", recaptchaResponse);
+
+        const response = await fetch(
+            "https://www.google.com/recaptcha/api/siteverify",
+            {
+                method: "POST",
+                body: params
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`reCAPTCHA HTTP error: ${response.status}`);
         }
-        //console.log(process.env.Google_email, process.env.Google_Password)
+
+        const data = await response.json();
+
+        console.log("reCAPTCHA score:", data.score);
+
+        if (
+            data.success !== true ||
+            typeof data.score !== "number" ||
+            data.score < 0.5 ||
+            data.action !== "send_email"
+        ) {
+            return res.render("vahvistus", {
+                isEnglish: isEnglish,
+                viesti: "reCAPTCHA vahvistus epäonnistui. Verification failed."
+            });
+        }
 
         const transporter = nodemailer.createTransport({
             host: "smtp.gmail.com",
